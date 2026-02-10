@@ -1,0 +1,282 @@
+[
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#posterior-distributions",
+    "href": "05_Sampling_the_Imaginary.html#posterior-distributions",
+    "title": "Sampling the Imaginary",
+    "section": "Posterior Distributions",
+    "text": "Posterior Distributions\n\n  \n\n\nhttps://observablehq.com/embed/63e653806da0caed@933?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#why-sample-from-the-posterior",
+    "href": "05_Sampling_the_Imaginary.html#why-sample-from-the-posterior",
+    "title": "Sampling the Imaginary",
+    "section": "Why sample from the posterior?",
+    "text": "Why sample from the posterior?\n\nBinomial model is 1-dimensional and relatively simple.\nThus, can compute posterior explicitly (even analytically!)\nImagine a model that has 10 parameters and suppose we wanted a resolution of 100 grid points per parameter.\n\n\n\n\nDiscuss: How many values would we have in our grid approximation?\n\n\n\n\n\n\nAnswer: \\(100^{10}\\)"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nCompute posterior\nSuppose we flip the world 9 times and get 6 waters.\n\n\n\n\n\np_grid &lt;- seq( from=0, to=1, length.out=1000 )\nprob_p &lt;- rep( 1, 1000 )\nprob_data &lt;- dbinom( 6, size=9, prob=p_grid )\nposterior &lt;- prob_data * prob_p\nposterior &lt;- posterior / sum(posterior)"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-1",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-1",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior\nWe can use the sample command to draw random parameters from the posterior in proportion to their probability.\n\nsamples &lt;- sample( p_grid, prob=posterior, size=1e4, replace=TRUE )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-2",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-2",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior\nWe can use the sample command to draw random parameters from the posterior in proportion to their probability."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-3",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-3",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior: Plot sample values\n\nplot( samples )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-4",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-4",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior: Plot sample values\nAdd the maximum a posteriori (MAP) estimate (i.e. 6/9).\n\n\nMAP is similar to maximum likelihood estimate (MLE)."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-5",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-5",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior: Plot sample distribution\n\nlibrary(rethinking)\ndens( samples )\n\n\n\nNote: Only need to call library(rethinking) once per R session!"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-6",
+    "href": "05_Sampling_the_Imaginary.html#how-to-sample-from-the-posterior-6",
+    "title": "Sampling the Imaginary",
+    "section": "How to sample from the posterior",
+    "text": "How to sample from the posterior\nSample from posterior: Plot sample distribution\nAdd analytical posterior to check."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Interval estimates",
+    "text": "Summarizing posterior: Interval estimates\nIntervals of defined boundaries\n\n  \n\n\nhttps://observablehq.com/embed/63e653806da0caed@933?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-1",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-1",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Interval estimates",
+    "text": "Summarizing posterior: Interval estimates\nIntervals of defined boundaries\nIf we have the grid-approximate posterior (posterior), we can calculate Pr[A \\(\\leq\\) p \\(\\leq\\) B]. For example, if A = 0 and B = 0.5:\n\n(area &lt;- sum( posterior[ 0 &lt;= p_grid & p_grid &lt;= 0.5 ] ))\n\n[1] 0.1718746\n\n\nSo, Pr[p \\(\\leq\\) 0.5] = 0.1718746."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-2",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-2",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Interval estimates",
+    "text": "Summarizing posterior: Interval estimates\nIntervals of defined boundaries\n\n Pr[p \\(\\leq\\) 0.5] = 0.1718746"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-3",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-3",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Interval estimates",
+    "text": "Summarizing posterior: Interval estimates\nIntervals of defined boundaries\nIf we have samples from the posterior (samples), we can calculate Pr[A \\(\\leq\\) p \\(\\leq\\) B] as well. For example, if A = 0 and B = 0.5:\n\nsum( samples &lt;= 0.5 ) / 1e4\n\n[1] 0.1754\n\n\n\nSince samples appear in proportion to their probability, we only need to count the number of samples less than 0.5 and divide by the sample size."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-4",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-interval-estimates-4",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Interval estimates",
+    "text": "Summarizing posterior: Interval estimates\nIntervals of defined boundaries\n\n\n\n\n\n(area &lt;- sum( 0.6 &lt;= samples & samples &lt;= 0.7 ) / 1e4)\n\n[1] 0.267\n\n\nPr[0.6 \\(\\leq\\) p \\(\\leq\\) 0.7] = 0.267"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nIntervals of defined mass\n\n\nDefinition: An interval [A,B] with posterior probability mass \\(x\\) is called a (100\\(x\\))% credible interval or (100\\(x\\))% compatibility interval, given by Pr[A \\(\\leq p \\leq\\) B] = \\(x\\).\n\n\n3 special types:\n\nQuantiles: When A = 0, B is called the \\(x\\) quantile.\nPercential Intervals (PI): Equal probability mass in each tail.\nHighest Posterior Density Interval (HPDI): Narrowest interval containing specified probability mass."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-1",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-1",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nIntervals of defined mass\n\n  \n\n\nhttps://observablehq.com/embed/63e653806da0caed@933?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-2",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-2",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nIntervals of defined mass\nFrom samples, we can compute quantiles using the quantile function in R.\n\n\n\nquantile( samples, 0.8 )\n\n      80% \n0.7607608"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-3",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-3",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nIntervals of defined mass\nWe can also compute percentile intervals. For example, the 80% PI is:\n\n\n\nquantile( samples, c(0.1, 0.9) )\n\n      10%       90% \n0.4454454 0.8138138"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-4",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-4",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nHighest Posterior Density Interval (HPDI): Narrowest interval containing specified probability mass\nLet’s look at different data.\n\n  \n\n\nhttps://observablehq.com/embed/63e653806da0caed@933?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-5",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-5",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nGenerating posterior and samples\n\np_grid &lt;- seq( from=0, to=1, length.out=1000 )\nprob_p &lt;- rep( 1, 1000 )\nprob_data &lt;- dbinom( 3, size=3, prob=p_grid )\nposterior &lt;- prob_data * prob_p\nposterior &lt;- posterior / sum(posterior)\nsamples &lt;- sample( p_grid, size=1e4, replace=TRUE, prob=posterior )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-6",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-6",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nTake a peak at samples\n\nplot( samples )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-7",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-7",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nTake a peak at distribution\n\ndens( samples )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-8",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-8",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nCompute 50% HPDI\n\n\n\nHPDI( samples , prob=0.5 )\n\n     |0.5      0.5| \n0.8408408 1.0000000"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-9",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-interval-estimates-9",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Interval estimates",
+    "text": "Summarizing: Interval estimates\nCode summary using samples\np-th quantile:\n\nquantile( samples, p )\n\n\n100*p-th Percentile Intervals (PI):\n\nquantile( samples, c( (1-p)/2, (1+p)/2 ) )\n\n\n\n100*p-th HPDI Interval:\n\nHPDI( samples, p )"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-point-estimates",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-point-estimates",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Point estimates",
+    "text": "Summarizing posterior: Point estimates\n\n  \n\n\nhttps://observablehq.com/embed/63e653806da0caed@933?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-point-estimates",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-point-estimates",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Point estimates",
+    "text": "Summarizing: Point estimates\n\n\nDefinition: The maximum a posteriori (MAP) estimate is the value of the random variable that maximizes the posterior distribution.\n\n\n\n\n\nDefinition: The median is 0.5 quantile (50% percentile).\n\n\n\n\n\n\nDefinition: The mean is the average of the posterior P, written as \\[\n\\int p\\mathrm{P}(p)\\,dp.\n\\]"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-point-estimates-1",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-point-estimates-1",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Point estimates",
+    "text": "Summarizing: Point estimates\nComputing MAP estimate from posterior\nUseful in Homework #4.\n\np_grid[ which.max(posterior) ]\n\n[1] 1\n\n\n\nIn general, we will not use this technique. We will instead compute estimates from samples from the posterior."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-point-estimates-2",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-point-estimates-2",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing: Point estimates",
+    "text": "Summarizing: Point estimates\nCode summary using samples\n\n\nMAP estimate:\n\nchainmode( samples, adj=0.01 )\n\n[1] 0.9850877\n\n\nMean:\n\nmean( samples )\n\n[1] 0.7988499\n\n\nMedian:\n\nmedian( samples )\n\n[1] 0.8408408"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#summarizing-posterior-final-thoughts",
+    "href": "05_Sampling_the_Imaginary.html#summarizing-posterior-final-thoughts",
+    "title": "Sampling the Imaginary",
+    "section": "Summarizing posterior: Final thoughts",
+    "text": "Summarizing posterior: Final thoughts\n\nIn Bayesian Inference, the entire posterior distribution is your estimate! It includes all of the uncertainty in your inference.\nSummarizing using intervals or point estimates severely limits the power of Bayesian and introduces certainty where none exists (i.e. throws away uncertainty).\nBest practice is to use entire posterior when possible."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#training-the-model-for-prediction",
+    "href": "05_Sampling_the_Imaginary.html#training-the-model-for-prediction",
+    "title": "Sampling the Imaginary",
+    "section": "Training the Model for Prediction",
+    "text": "Training the Model for Prediction\n\nWhen using the model for inference, the posterior probability is the object of interest (distribution; point and interval estimates).\nWhen using the model for prediction, the simulated samples from the trained model is of interest.\nThe trained model is simply the statistical model with the posterior probability trained from the data."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#unconstrained-model-parameters",
+    "href": "05_Sampling_the_Imaginary.html#unconstrained-model-parameters",
+    "title": "Sampling the Imaginary",
+    "section": "Unconstrained Model Parameters",
+    "text": "Unconstrained Model Parameters\nBefore training\n\nimport {aq, op} from \"@uwdata/arquero\" // JavaScript dplyr\nimport {vl} from \"@vega/vega-lite-api-v5\" // JavaScript ggplot2\n\nss = require('simple-statistics')\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nviewof binomial_par = Inputs.range(\n  [0, 1], \n  {value: 0.7, step: 0.1, label: \"Prop\"}\n)\nN = 7\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ndtd = aq.table({\n  x: Array(N+1).fill().map((element, index) =&gt; index),\n  y: ss.binomialDistribution(N, binomial_par)\n})\n\n\n\n\n\n\n\nvl.markBar().data(dtd).encode(\n  vl.x().fieldN('x').scale({domain: dtd.array('x')}).axis({title: \"Number of successes\"}),\n  vl.y().fieldQ('y').axis({title: \"Probability\"})\n)\n.width(600)\n.height(400)\n.render();"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#constrained-model-parameters",
+    "href": "05_Sampling_the_Imaginary.html#constrained-model-parameters",
+    "title": "Sampling the Imaginary",
+    "section": "Constrained Model Parameters",
+    "text": "Constrained Model Parameters\nAfter training\nLet’s go back to the original model with 6 waters in 9 tosses, assuming a uniform prior. The resulting posterior distribution from the trained model is:"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#predicting-future-data",
+    "href": "05_Sampling_the_Imaginary.html#predicting-future-data",
+    "title": "Sampling the Imaginary",
+    "section": "Predicting Future Data",
+    "text": "Predicting Future Data\n\n\nDefinition: A Posterior Predictive Distribution is an average data distribution, averaged over values of the posterior.\n\n\n\n\\[\n\\mathrm{Pr}[x \\, | \\, \\mathrm{posterior}] = \\int_{0}^{1} \\mathrm{Pr}[p \\, | \\, \\mathrm{data}]\\left(\\begin{array}{c}n \\\\ x\\end{array}\\right)p^{x}(1-p)^{n-x}\\, dp\n\\]\n\n\nFor fixed \\(x\\), this is a weighted average using the posterior probabilities as weights. Note that:\n\\[\n\\int_{0}^{1} Pr[p \\, | \\, \\mathrm{data}]\\, dp = 1.\n\\]"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#predicting-future-data-1",
+    "href": "05_Sampling_the_Imaginary.html#predicting-future-data-1",
+    "title": "Sampling the Imaginary",
+    "section": "Predicting Future Data",
+    "text": "Predicting Future Data\nPosterior Predictive Distributions"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#predicting-future-data-2",
+    "href": "05_Sampling_the_Imaginary.html#predicting-future-data-2",
+    "title": "Sampling the Imaginary",
+    "section": "Predicting Future Data",
+    "text": "Predicting Future Data\nPosterior Predictive Distributions\n\n  \n\n\nhttps://observablehq.com/embed/894758716da3f579@1064?cell=*"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#predicting-future-data-3",
+    "href": "05_Sampling_the_Imaginary.html#predicting-future-data-3",
+    "title": "Sampling the Imaginary",
+    "section": "Predicting Future Data",
+    "text": "Predicting Future Data\nPosterior Predictive Distributions\n\n\nQuestion: How to sample from a posterior predictive distribution?\n\n\n\nTwo step process:\n\n\nStep 1. Sample a parameter from the posterior using sample:\n\n(p &lt;- sample(p_grid, prob=posterior, size=1, replace=TRUE))\n\n[1] 0.4714715\n\n\n\n\nStep 2. Use this parameter to sample from a binomial distribution using rbinom:\n\n(data &lt;- rbinom(n=1, size=9, prob=p))\n\n[1] 3\n\n\nNote: must specify desired data type, i.e. number of trials \\(n\\) (e.g. \\(n=9\\) in code above)."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#predicting-future-data-4",
+    "href": "05_Sampling_the_Imaginary.html#predicting-future-data-4",
+    "title": "Sampling the Imaginary",
+    "section": "Predicting Future Data",
+    "text": "Predicting Future Data\nPosterior Predictive Distributions\nFor multiple samples, can use the previous samples vector (recreating for clarity):\n\nsamples &lt;- sample( p_grid, prob=posterior, size=1e4, replace=TRUE )\ndata &lt;- rbinom( n=length(samples), size=9, prob=samples )\n\n\nLet’s take a look at the resulting approximate posterior predictive distribution:\n\nsimplehist(data)"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#posterior-predictive-check",
+    "href": "05_Sampling_the_Imaginary.html#posterior-predictive-check",
+    "title": "Sampling the Imaginary",
+    "section": "Posterior Predictive Check",
+    "text": "Posterior Predictive Check\nIt is usually a good idea to check to see how well the model predicts the data you used to train it. It SHOULD be a good fit, as long as\n\nthe prior is not too constrained, and\nthe Bayesian inference machine was coded correctly."
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#posterior-predictive-check-1",
+    "href": "05_Sampling_the_Imaginary.html#posterior-predictive-check-1",
+    "title": "Sampling the Imaginary",
+    "section": "Posterior Predictive Check",
+    "text": "Posterior Predictive Check\nSo how likely is 6 waters out of 9 (our training data) according to the posterior predictive distribution?"
+  },
+  {
+    "objectID": "05_Sampling_the_Imaginary.html#prediction-intervals",
+    "href": "05_Sampling_the_Imaginary.html#prediction-intervals",
+    "title": "Sampling the Imaginary",
+    "section": "Prediction intervals",
+    "text": "Prediction intervals\n\n\nDiscuss: Where do I predict 89% of future data will be?\n\n\n\n\n\nDefinition: Prediction intervals are percentile intervals of a posterior predictive distribution.\n\n\n\nquantile(data, c((1-0.89)/2, (1+0.89)/2))\n\n 5.5% 94.5% \n    3     9"
+  }
+]

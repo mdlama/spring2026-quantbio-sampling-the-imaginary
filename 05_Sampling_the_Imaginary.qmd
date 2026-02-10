@@ -1,0 +1,661 @@
+---
+title: "Sampling the Imaginary"
+subtitle: "Using Bayesian Models for Understanding and Prediction<br>February 13, 2026"
+format:
+  revealjs: 
+    slide-number: true
+    html-math-method: mathjax
+    chalkboard: 
+      buttons: true
+    preview-links: true
+    css: main.css
+    self-contained-math: true
+    comments:
+      hypothesis: true
+---
+
+# Using Bayesian Models for Understanding
+
+## Posterior Distributions
+
+<center>
+<a href="https://observablehq.com/embed/63e653806da0caed@933?cell=*">
+<img src="images/BayesianMachine.png" width="600px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/63e653806da0caed@933?cell=*](https://observablehq.com/embed/63e653806da0caed@933?cell=*)
+</div>
+
+## Why sample from the posterior?
+
+::: {.incremental}
+- Binomial model is 1-dimensional and relatively simple.
+- Thus, can compute posterior explicitly (even analytically!)
+- Imagine a model that has 10 parameters and suppose we wanted a resolution of 100 grid points per parameter.
+:::
+
+. . .
+
+> <p class="discuss"><strong>Discuss:</strong>  How many values would we have in our grid approximation?</p>
+
+. . .
+
+> <p class="definition"><strong>Answer:</strong> $100^{10}$</p> 
+
+## How to sample from the posterior
+
+### Compute posterior
+
+Suppose we flip the world 9 times and get 6 waters.
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+![](images/6of9.png)
+
+:::
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: TRUE
+p_grid <- seq( from=0, to=1, length.out=1000 )
+prob_p <- rep( 1, 1000 )
+prob_data <- dbinom( 6, size=9, prob=p_grid )
+posterior <- prob_data * prob_p
+posterior <- posterior / sum(posterior)
+```
+
+:::
+
+::::
+
+## How to sample from the posterior
+
+### Sample from posterior
+
+We can use the `sample` command to draw random parameters from the posterior in proportion to their probability.
+
+```{r}
+#| echo: TRUE
+samples <- sample( p_grid, prob=posterior, size=1e4, replace=TRUE )
+```
+
+## How to sample from the posterior
+
+### Sample from posterior
+
+We can use the `sample` command to draw random parameters from the posterior in proportion to their probability.
+
+![](images/sampling.png)
+
+## How to sample from the posterior
+
+### Sample from posterior: Plot sample values
+
+```{r}
+#| echo: TRUE
+plot( samples )
+```
+
+## How to sample from the posterior
+
+**Sample from posterior: Plot sample values**
+
+Add the *maximum a posteriori (MAP) estimate* (i.e. 6/9).
+
+```{r}
+plot( samples )
+abline( h = 6/9, col="red" )
+```
+
+. . .
+
+MAP is similar to *maximum likelihood estimate (MLE)*.
+
+## How to sample from the posterior
+
+**Sample from posterior: Plot sample distribution**
+
+```{r}
+#| echo: TRUE
+library(rethinking)
+dens( samples )
+```
+
+. . .
+
+*Note: Only need to call `library(rethinking)` once per R session!*
+
+## How to sample from the posterior
+
+**Sample from posterior: Plot sample distribution**
+
+Add analytical posterior to check.
+```{r}
+dens( samples )
+L <- dbinom(6, size=9, prob=p_grid)
+lines( p_grid, 999*L/sum(L) , col="red")
+```
+
+## Summarizing posterior: Interval estimates
+
+**Intervals of defined boundaries**
+
+<center>
+<a href="https://observablehq.com/embed/63e653806da0caed@933?cell=*">
+<img src="images/IntervalEstimates_Quartiles.png" width="400px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/63e653806da0caed@933?cell=*](https://observablehq.com/embed/63e653806da0caed@933?cell=*)
+</div>
+
+## Summarizing posterior: Interval estimates
+
+**Intervals of defined boundaries**
+
+If we have the *grid-approximate posterior* (`posterior`), we can calculate Pr[A $\leq$ p $\leq$ B]. For example, if A = 0 and B = 0.5:
+
+```{r}
+#| echo: TRUE
+(area <- sum( posterior[ 0 <= p_grid & p_grid <= 0.5 ] ))
+```
+
+So, Pr[p $\leq$ 0.5] = `r area`.
+
+## Summarizing posterior: Interval estimates
+
+**Intervals of defined boundaries**
+
+<center>
+<img src="images/DefinedBoundary.png" width="400px"><br>
+Pr[p $\leq$ 0.5] = `r area`
+</center>
+
+## Summarizing posterior: Interval estimates
+
+**Intervals of defined boundaries**
+
+If we have *samples from the posterior* (`samples`), we can calculate Pr[A $\leq$ p $\leq$ B] as well. For example, if A = 0 and B = 0.5:
+
+```{r}
+#| echo: TRUE
+sum( samples <= 0.5 ) / 1e4
+```
+
+. . .
+
+Since samples appear in proportion to their probability, we only need to count the number of samples less than 0.5 and divide by the sample size.
+
+## Summarizing posterior: Interval estimates
+
+**Intervals of defined boundaries**
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+![](images/DefinedBoundary_Ex2.png)
+
+:::
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: TRUE
+(area <- sum( 0.6 <= samples & samples <= 0.7 ) / 1e4)
+```
+Pr[0.6 $\leq$ p $\leq$ 0.7] = `r area`
+
+:::
+
+::::
+
+## Summarizing: Interval estimates {.smaller}
+
+**Intervals of defined mass**
+
+> <p class="definition"><strong>Definition:</strong> An interval [A,B] with posterior probability mass $x$ is called a *(100$x$)% credible interval* or *(100$x$)% compatibility interval*, given by Pr[A $\leq p \leq$ B] = $x$.</p> 
+
+3 special types:
+
+::: {.incremental}
+- *Quantiles*: When A = 0, B is called the $x$ *quantile*.
+- *Percential Intervals (PI)*: Equal probability mass in each tail.
+- *Highest Posterior Density Interval (HPDI)*: Narrowest interval containing specified probability mass.
+:::
+
+## Summarizing: Interval estimates
+
+**Intervals of defined mass**
+
+<center>
+<a href="https://observablehq.com/embed/63e653806da0caed@933?cell=*">
+<img src="images/PercentileInterval.png" width="500px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/63e653806da0caed@933?cell=*](https://observablehq.com/embed/63e653806da0caed@933?cell=*)
+</div>
+
+## Summarizing: Interval estimates
+
+**Intervals of defined mass**
+
+From samples, we can compute quantiles using the `quantile` function in R.
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: TRUE
+quantile( samples, 0.8 )
+```
+
+:::
+
+::: {.column width="50%"}
+
+![](images/Quantile80.png)
+
+:::
+
+::::
+
+## Summarizing: Interval estimates
+
+**Intervals of defined mass**
+
+We can also compute percentile intervals. For example, the 80% PI is:
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: TRUE
+quantile( samples, c(0.1, 0.9) )
+```
+
+:::
+
+::: {.column width="50%"}
+
+![](images/PercentileInterval80.png)
+
+:::
+
+::::
+
+## Summarizing: Interval estimates
+
+*Highest Posterior Density Interval (HPDI)*: Narrowest interval containing specified probability mass
+
+Let's look at different data.
+
+<center>
+<a href="https://observablehq.com/embed/63e653806da0caed@933?cell=*">
+<img src="images/HPDI.png" width="500px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/63e653806da0caed@933?cell=*](https://observablehq.com/embed/63e653806da0caed@933?cell=*)
+</div>
+
+## Summarizing: Interval estimates
+
+**Generating posterior and samples**
+
+```{r}
+#| echo: TRUE
+p_grid <- seq( from=0, to=1, length.out=1000 )
+prob_p <- rep( 1, 1000 )
+prob_data <- dbinom( 3, size=3, prob=p_grid )
+posterior <- prob_data * prob_p
+posterior <- posterior / sum(posterior)
+samples <- sample( p_grid, size=1e4, replace=TRUE, prob=posterior )
+```
+
+## Summarizing: Interval estimates
+
+**Take a peak at samples**
+
+```{r}
+#| echo: TRUE
+plot( samples )
+```
+
+## Summarizing: Interval estimates
+
+**Take a peak at distribution**
+
+```{r}
+#| echo: TRUE
+dens( samples )
+```
+
+## Summarizing: Interval estimates
+
+**Compute 50% HPDI**
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: TRUE
+HPDI( samples , prob=0.5 )
+```
+
+:::
+
+::: {.column width="50%"}
+
+![](images/HPDI.png)
+
+:::
+
+::::
+
+## Summarizing: Interval estimates
+
+**Code summary using samples**
+
+p-th quantile: 
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+quantile( samples, p )
+```
+
+. . .
+
+100*p-th Percentile Intervals (PI): 
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+quantile( samples, c( (1-p)/2, (1+p)/2 ) )
+```
+
+. . .
+
+100*p-th HPDI Interval: 
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+HPDI( samples, p )
+```
+
+## Summarizing posterior: Point estimates
+
+<center>
+<a href="https://observablehq.com/embed/63e653806da0caed@933?cell=*">
+<img src="images/PointEstimates.png" width="500px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/63e653806da0caed@933?cell=*](https://observablehq.com/embed/63e653806da0caed@933?cell=*)
+</div>
+
+## Summarizing: Point estimates
+
+> <p class="definition"><strong>Definition:</strong> The *maximum a posteriori (MAP) estimate* is the value of the random variable that maximizes the posterior distribution.</p> 
+
+. . .
+
+> <p class="definition"><strong>Definition:</strong> The *median* is 0.5 quantile (50% percentile).</p> 
+
+. . .
+
+> <p class="definition"><strong>Definition:</strong> The *mean* is the average of the posterior P, written as
+$$
+\int p\mathrm{P}(p)\,dp.
+$$
+</p> 
+
+## Summarizing: Point estimates
+
+**Computing MAP estimate from posterior**
+
+Useful in Homework #4.
+```{r}
+#| echo: TRUE
+p_grid[ which.max(posterior) ]
+```
+
+. . .
+
+In general, we will not use this technique. We will instead compute estimates from samples from the posterior.
+
+## Summarizing: Point estimates
+
+**Code summary using samples**
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+MAP estimate: 
+```{r}
+#| echo: TRUE
+chainmode( samples, adj=0.01 )
+```
+
+Mean:
+```{r}
+#| echo: TRUE
+mean( samples )
+```
+
+Median: 
+```{r}
+#| echo: TRUE
+median( samples )
+```
+
+:::
+
+::: {.column width="50%"}
+
+![](images/PointEstimates.png)
+
+:::
+
+::::
+
+## Summarizing posterior: Final thoughts
+
+::: {.incremental}
+- In Bayesian Inference, the entire posterior distribution is your estimate! It includes **all** of the uncertainty in your inference. 
+- Summarizing using intervals or point estimates severely limits the power of Bayesian and introduces certainty where none exists (i.e. throws away uncertainty).
+- Best practice is to use entire posterior when possible.
+:::
+
+# Using Bayesian Models for Prediction {background-color="black" background-size="contain" background-image="images/summary.png"}
+
+## {background-color="black" background-size="contain" background-image="images/summary_clear.png"}
+
+## Training the Model for Prediction
+
+::: {.incremental}
+- When using the model for **inference**, the posterior probability is the object of interest (distribution; point and interval estimates).
+- When using the model for **prediction**, the simulated samples from the trained model is of interest.
+- The **trained model** is simply the statistical model *with* the posterior probability trained from the data.
+:::
+
+## Unconstrained Model Parameters
+
+**Before training**
+
+```{ojs load-modules}
+//| echo: false
+import {aq, op} from "@uwdata/arquero" // JavaScript dplyr
+import {vl} from "@vega/vega-lite-api-v5" // JavaScript ggplot2
+
+ss = require('simple-statistics')
+```
+
+```{ojs slider}
+viewof binomial_par = Inputs.range(
+  [0, 1], 
+  {value: 0.7, step: 0.1, label: "Prop"}
+)
+N = 7
+```
+
+```{ojs compute-dtd}
+dtd = aq.table({
+  x: Array(N+1).fill().map((element, index) => index),
+  y: ss.binomialDistribution(N, binomial_par)
+})
+```
+
+```{ojs}
+vl.markBar().data(dtd).encode(
+  vl.x().fieldN('x').scale({domain: dtd.array('x')}).axis({title: "Number of successes"}),
+  vl.y().fieldQ('y').axis({title: "Probability"})
+)
+.width(600)
+.height(400)
+.render();
+```
+
+## Constrained Model Parameters
+
+**After training**
+
+Let's go back to the original model with 6 waters in 9 tosses, assuming a uniform prior. The resulting posterior distribution from the trained model is:
+
+```{r}
+p_grid <- seq( from=0, to=1, length.out=1000 )
+prob_p <- rep( 1, 1000 )
+prob_data <- dbinom( 6, size=9, prob=p_grid )
+posterior <- prob_data * prob_p
+posterior <- posterior / sum(posterior)
+plot( posterior ~ p_grid , type="l", xlab="Proportion of water", ylab="Probability")
+```
+
+## Predicting Future Data
+
+> <p class="definition"><strong>Definition:</strong> A *Posterior Predictive Distribution* is an average data distribution, averaged over values of the posterior.</p>
+
+. . .
+
+$$
+\mathrm{Pr}[x \, | \, \mathrm{posterior}] = \int_{0}^{1} \mathrm{Pr}[p \, | \, \mathrm{data}]\left(\begin{array}{c}n \\ x\end{array}\right)p^{x}(1-p)^{n-x}\, dp
+$$
+
+. . .
+
+For fixed $x$, this is a _weighted average_ using the posterior probabilities as weights. Note that:
+
+$$
+\int_{0}^{1} Pr[p \, | \, \mathrm{data}]\, dp = 1.
+$$
+
+## Predicting Future Data
+
+**Posterior Predictive Distributions**
+
+![](images/PPD.png)
+
+## Predicting Future Data
+
+**Posterior Predictive Distributions**
+
+<center>
+<a href="https://observablehq.com/embed/894758716da3f579@1064?cell=*">
+<img src="images/PPD_interactive.png" width="700px">
+</a>
+</center>
+<div style="font-size: 0.5em">
+[https://observablehq.com/embed/894758716da3f579@1064?cell=*](https://observablehq.com/embed/894758716da3f579@1064?cell=*)
+</div>
+
+## Predicting Future Data {.smaller}
+
+**Posterior Predictive Distributions**
+
+> <p class="discuss"><strong>Question:</strong> How to sample from a posterior predictive distribution?</p>
+
+. . .
+
+Two step process:
+
+. . .
+
+**Step 1**. Sample a parameter from the posterior using `sample`:
+```{r}
+#| echo: TRUE
+(p <- sample(p_grid, prob=posterior, size=1, replace=TRUE))
+```
+
+. . .
+
+**Step 2**. Use this parameter to sample from a binomial distribution using `rbinom`:
+```{r}
+#| echo: TRUE
+(data <- rbinom(n=1, size=9, prob=p))
+```
+*Note: must specify desired data type, i.e. number of trials $n$ (e.g. $n=9$ in code above).*
+
+## Predicting Future Data {.smaller}
+
+**Posterior Predictive Distributions**
+
+For multiple samples, can use the previous `samples` vector (recreating for clarity):
+
+```{r}
+#| echo: TRUE
+samples <- sample( p_grid, prob=posterior, size=1e4, replace=TRUE )
+data <- rbinom( n=length(samples), size=9, prob=samples )
+```
+
+. . .
+
+Let's take a look at the resulting approximate posterior predictive distribution:
+```{r}
+#| echo: TRUE
+#| fig-width: 4
+#| fig-height: 2.5
+simplehist(data)
+```
+
+## Posterior Predictive Check
+
+It is usually a good idea to check to see how well the model predicts the data you used to train it. It SHOULD be a good fit, as long as 
+
+::: {.incremental}
+ (1) the prior is not too constrained, and 
+ (2) the Bayesian inference machine was coded correctly.
+:::
+
+## Posterior Predictive Check
+
+So how likely is 6 waters out of 9 (our training data) according to the posterior predictive distribution?
+
+. . .
+
+```{r}
+simplehist( data )
+abline( v = 6, col="red", lwd=2 )
+```
+
+## Prediction intervals
+
+> <p class="discuss"><strong>Discuss:</strong> Where do I predict 89% of future data will be?</p>
+
+. . .
+
+> <p class="definition"><strong>Definition:</strong> *Prediction intervals* are percentile intervals of a posterior predictive distribution.</p> 
+
+```{r}
+#| echo: TRUE
+quantile(data, c((1-0.89)/2, (1+0.89)/2))
+```
+
+## {background-color="black" background-size="contain" background-image="images/final_summary.png"}
